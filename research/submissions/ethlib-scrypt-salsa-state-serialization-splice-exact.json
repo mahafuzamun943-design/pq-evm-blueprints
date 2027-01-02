@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib scrypt Salsa20/8 state serialization splice: read/write roundtrip at every offset, rounds split, xor cancellation, salsa208 on own bytes (formal)",
+  "claim": "For the pinned EthLib scrypt Salsa20/8 layer (EthLib@ffee2219, EthLib.Cryptography.Hash.Scrypt), the sixteen-word state serialization splices exactly in both directions: reading the 64 serialized bytes of a state back at offset zero returns the state, and serializing the state read at any offset of a byte string returns exactly the 64-byte window at that offset. The double-round iteration splices at every split of the round count: m+n rounds are n rounds after m rounds. The wordwise state xor is commutative and cancels: xoring with the same state twice returns the original state. Feeding a state's own serialization to salsa208 succeeds with the serialization of its feed-forward core. Zero hypotheses throughout.",
+  "novelty": "First exact serialization splice of the pinned EthLib scrypt Salsa20/8 state: State.ofBytes, State.bytes, rounds, State.xor and salsa208. Reading a state's serialized bytes returns the state; serializing a state read at any offset returns exactly that 64-byte window of the input; the double-round iteration splits at every m+n; the state xor commutes and cancels; salsa208 on a state's own bytes is the serialized feed-forward core. Closed work on this track studies the double round as a permutation, the scrypt parallel lanes, and PBKDF2/scrypt classification; none states the ofBytes/bytes roundtrip at an offset, the rounds split, the xor cancellation, or the salsa208 own-bytes law, and the symbols State.ofBytes and State.bytes are mentioned by no PR on this track.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4462",
+      "relationship": "Closed Salsa20/8 double-round bijection frontier: doubleRound and every rounds iterate are permutations. It does not state the State.ofBytes/State.bytes serialization roundtrip, the rounds count split, or the State.xor cancellation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5066",
+      "relationship": "Closed scrypt parallel-lane frontier: block k of the mix is ROMix of block k between whole mixed blocks. Different declarations and face; no Salsa state serialization law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1683",
+      "relationship": "Closed PBKDF2 and scrypt classification. It classifies derivation inputs and errors; it does not state the Salsa state read/write splice or rounds split."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/7074",
+      "relationship": "Own merged ChaCha20 state serialization splice on this track: a Vector 16 state with key/counter/nonce layout. Different algorithm, state type (sixteen-field structure here), offset window law, rounds split and xor cancellation; disclosed as own prior work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/7189",
+      "relationship": "Own open Fp12 compressed-squares splice on this track; unrelated declarations and face, disclosed as own concurrent work."
+    }
+  ],
+  "research_direction": "EthLib scrypt Salsa state splice: offset read/write roundtrip, rounds split, xor cancel, salsa208 own bytes.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Cryptography/Hash/Scrypt.lean",
+        "title": "EthLib Cryptography.Hash.Scrypt at the track pin",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "State, State.ofBytes, State.bytes, doubleRound, rounds, State.xor, salsa208Core and salsa208 definitions proved over directly by import; no transcription. Those definitions were verified identical at the pin via the GitHub API on 2027-01-03 (the pin file differs from the local copy only in the pbkdf2Sha256 name inside the scrypt driver, which this record does not use).",
+        "priority_evidence": "EthLib pin long predates this submission; the offset serialization roundtrip, rounds split, xor cancellation and salsa208 own-bytes theorem and proof are original to this record."
+      }
+    ],
+    "discovery_basis": "Collision scans 2027-01-03 for the blueprints refill after own #7074 ChaCha20 splice merged (blueprints open only #7189 Fp12 compressed-squares splice, limit 2, headroom 1): blueprints credited slugs 562, no salsa or scrypt slug; research submissions tree 1930 slugs, no salsa slug and only the scrypt parallel-lane slug; GitHub repo-scoped PR search State.ofBytes 0, State.bytes 0, slug 0, salsa208Core 1 closed double-round bijection #4462 disclosed, doubleRound 3 closed neighbours. No local bricks cache was present in the workspace this round, so the credited-slug list, research submissions tree and repo-scoped PR search are the dedup evidence. Saturated or occupied faces screened and dropped the same round: PBKDF2 iterate/blocks, HKDF expandBlocks, ConcatKdf blocks, CellMask algebra, discv4 neighborsPackets, builder payment release/shift, CellMask/checkCells, fork-digest start, churn queue, Merkle climb, ByteReader and gossip messageId, each with closed frontier PRs or upstream proof coverage. Proof verified locally by lean --trust=0 -DwarningAsError=true on the real olean stack, axioms propext/Classical.choice/Quot.sound, canonical pp.all about 2.5KB, triviality probe simp/simp_all/grind closes 0 of 5 parts."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-scrypt-salsa-state-serialization-splice-exact.json",
+    "reproduce": "pnp check research/submissions/ethlib-scrypt-salsa-state-serialization-splice-exact.json with the pinned pq-evm-blueprints config; artifact source compiles under Lean 4.36.0 --trust=0 with the listed EthLib imports, no sorry, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE45819947B9888B023696C915321B9370bc695e2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the scrypt Salsa20/8 state serialization splice after credited-slug, research-tree and open/merged PR collision scans on 2027-01-03, screening the PBKDF2, HKDF, ConcatKdf, CellMask, discv4, builder-payment, fork-digest, churn, Merkle, ByteReader and gossip messageId faces and dropping each as saturated or upstream-covered; proved the offset read/write roundtrip, the rounds split, the xor cancellation and the salsa208 own-bytes law in Lean against the pinned EthLib declarations."
+  },
+  "limitations": "The Salsa20/8 state serialization, double-round iteration count split and state xor shape of the pinned scrypt definitions only. It does not classify BlockMix, ROMix, the scrypt parameter bounds, doubleRound bijectivity, or any PBKDF2 law."
+}
